@@ -1,0 +1,283 @@
+# =============================================================================
+# 生产环境配置 - 企业级安全配置
+# =============================================================================
+spring:
+  # 数据库配置 - 主从读写分离
+  datasource:
+    # 主数据源（写）
+    master:
+      url: jdbc:mysql://${DB_MASTER_HOST:mysql-master}:${DB_MASTER_PORT:3306}/${DB_NAME:smart_scaffold_prod}?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=false
+      username: ${DB_MASTER_USERNAME}
+      password: ${DB_MASTER_PASSWORD}
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      type: com.alibaba.druid.pool.DruidDataSource
+    # 从数据源（读）
+    slave:
+      url: jdbc:mysql://${DB_SLAVE_HOST:mysql-slave}:${DB_SLAVE_PORT:3306}/${DB_NAME:smart_scaffold_prod}?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=false
+      username: ${DB_SLAVE_USERNAME}
+      password: ${DB_SLAVE_PASSWORD}
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      type: com.alibaba.druid.pool.DruidDataSource
+    
+    # Druid连接池配置 - 生产环境优化
+    druid:
+      # 初始连接数
+      initial-size: 10
+      # 最小连接池数量
+      min-idle: 20
+      # 最大连接池数量
+      max-active: 100
+      # 配置获取连接等待超时的时间
+      max-wait: 60000
+      # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位：毫秒
+      time-between-eviction-runs-millis: 60000
+      # 配置一个连接在池中最小生存的时间，单位：毫秒
+      min-evictable-idle-time-millis: 300000
+      # 配置一个连接在池中最大生存的时间，单位：毫秒
+      max-evictable-idle-time-millis: 900000
+      # 配置检测连接是否有效
+      validation-query: SELECT 1 FROM DUAL
+      validation-query-timeout: 3
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+      # 打开PSCache，并且指定每个连接上PSCache的大小
+      pool-prepared-statements: true
+      max-pool-prepared-statement-per-connection-size: 20
+      # 配置监控统计拦截的filters，去掉后监控界面sql无法统计，'wall'用于防火墙
+      filters: stat,wall,slf4j
+      # 通过connectProperties属性来打开mergeSql功能；慢SQL记录
+      connection-properties: druid.stat.mergeSql\=true;druid.stat.slowSqlMillis\=1000
+      # 配置DruidStatViewServlet - 生产环境安全配置
+      stat-view-servlet:
+        enabled: true
+        url-pattern: "/druid/*"
+        # IP白名单 - 仅允许内网访问
+        allow: ${DRUID_ALLOW_IPS:10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
+        # 禁用HTML页面上的"Reset All"功能
+        reset-enable: false
+        # 登录凭据从环境变量获取
+        login-username: ${DRUID_USERNAME}
+        login-password: ${DRUID_PASSWORD}
+
+  # Redis配置 - 哨兵模式
+  data:
+    redis:
+      sentinel:
+        master: ${REDIS_MASTER_NAME:mymaster}
+        nodes: ${REDIS_SENTINEL_NODES:redis-sentinel-1:26379,redis-sentinel-2:26379,redis-sentinel-3:26379}
+      password: ${REDIS_PASSWORD}
+      database: 0
+      timeout: 10s
+      connect-timeout: 10s
+      lettuce:
+        pool:
+          # 连接池最大连接数
+          max-active: 50
+          # 连接池最大阻塞等待时间（使用负值表示没有限制）
+          max-wait: -1ms
+          # 连接池中的最大空闲连接
+          max-idle: 20
+          # 连接池中的最小空闲连接
+          min-idle: 5
+        shutdown-timeout: 100ms
+        cluster:
+          refresh:
+            adaptive: true
+            period: 30s
+          # 连接池中的最大空闲连接
+          max-idle: 20
+          # 连接池中的最小空闲连接
+          min-idle: 5
+
+  # Kafka配置 - 3节点集群
+  kafka:
+    bootstrap-servers:
+      - kafka1:9092
+      - kafka2:9092
+      - kafka3:9092
+    producer:
+      retries: 5
+      batch-size: 32768
+      linger-ms: 10
+      compression-type: lz4
+      acks: all
+      enable-idempotence: true
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      # 生产环境安全配置
+      properties:
+        security.protocol: ${KAFKA_SECURITY_PROTOCOL:SASL_PLAINTEXT}
+        sasl.mechanism: ${KAFKA_SASL_MECHANISM:PLAIN}
+        sasl.jaas.config: ${KAFKA_JAAS_CONFIG}
+      # 事务支持
+      transaction-id-prefix: prod-tx-
+    consumer:
+      group-id: prod-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      max-poll-records: 1000
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.enterprise.scaffold.common.message
+        security.protocol: ${KAFKA_SECURITY_PROTOCOL:SASL_PLAINTEXT}
+        sasl.mechanism: ${KAFKA_SASL_MECHANISM:PLAIN}
+        sasl.jaas.config: ${KAFKA_JAAS_CONFIG}
+    listener:
+      type: batch
+      ack-mode: manual
+    properties:
+      # 事务支持
+      transaction:
+        id:
+          prefix: prod-tx-
+
+# MyBatis Plus配置
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.enterprise.scaffold.entity
+  configuration:
+    # 开启驼峰命名转换
+    map-underscore-to-camel-case: true
+    # 开启二级缓存
+    cache-enabled: true
+    # 生产环境不打印SQL
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+  global-config:
+    db-config:
+      # 主键类型
+      id-type: ASSIGN_ID
+      # 逻辑删除配置
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# Redisson配置 - 哨兵模式
+redisson:
+  sentinel-servers-config:
+    master-name: ${REDIS_MASTER_NAME:mymaster}
+    sentinel-addresses: 
+      - redis://${REDIS_SENTINEL_1:redis-sentinel-1}:26379
+      - redis://${REDIS_SENTINEL_2:redis-sentinel-2}:26379
+      - redis://${REDIS_SENTINEL_3:redis-sentinel-3}:26379
+    password: ${REDIS_PASSWORD}
+    database: 1
+    master-connection-pool-size: 100
+    slave-connection-pool-size: 100
+    master-connection-minimum-idle-size: 20
+    slave-connection-minimum-idle-size: 20
+
+# SaToken生产环境安全配置
+sa-token:
+  # token有效期 - 生产环境缩短
+  timeout: 7200
+  # token临时有效期
+  active-timeout: 1800
+  # 不允许同一账号并发登录
+  is-concurrent: false
+  # JWT秘钥从环境变量获取
+  jwt-secret-key: ${JWT_SECRET_KEY}
+
+# 服务器配置
+server:
+  port: ${SERVER_PORT:8080}
+  # 生产环境安全配置
+  error:
+    # 不包含异常信息
+    include-exception: false
+    include-stacktrace: never
+    include-message: never
+  # SSL配置（如需要）
+  ssl:
+    enabled: ${SSL_ENABLED:false}
+    key-store: ${SSL_KEY_STORE:}
+    key-store-password: ${SSL_KEY_STORE_PASSWORD:}
+    key-store-type: ${SSL_KEY_STORE_TYPE:PKCS12}
+
+# 日志配置 - 生产环境
+logging:
+  level:
+    root: WARN
+    com.enterprise.scaffold: INFO
+    # 关闭SQL日志
+    org.springframework.web: WARN
+    org.springframework.security: WARN
+  # 使用JSON格式便于日志收集
+  pattern:
+    console: '{"timestamp":"%d{yyyy-MM-dd HH:mm:ss.SSS}","level":"%-5level","thread":"%thread","logger":"%logger{50}","message":"%msg"}%n'
+    file: '{"timestamp":"%d{yyyy-MM-dd HH:mm:ss.SSS}","level":"%-5level","thread":"%thread","logger":"%logger{50}","message":"%msg"}%n'
+  file:
+    path: /app/logs
+    name: /app/logs/smart-scaffold.log
+  logback:
+    rollingpolicy:
+      max-file-size: 500MB
+      max-history: 60
+      total-size-cap: 20GB
+
+# 管理端点配置 - 生产环境安全
+management:
+  endpoints:
+    web:
+      exposure:
+        # 仅暴露必要端点
+        include: health,info,metrics
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: never
+  security:
+    enabled: true
+    
+# SpringDoc配置 - 生产环境禁用
+springdoc:
+  swagger-ui:
+    enabled: false
+  api-docs:
+    enabled: false
+
+# 生产环境专用配置
+app:
+  # 生产环境标识
+  env: prod
+  # 关闭调试模式
+  debug: false
+  # 跨域配置 - 生产环境严格控制
+  cors:
+    enabled: true
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:https://yourdomain.com}
+    allowed-methods: GET,POST,PUT,DELETE
+    allowed-headers: Authorization,Content-Type
+    allow-credentials: true
+  # 安全配置
+  security:
+    # 强密码策略
+    password:
+      min-length: 12
+      require-uppercase: true
+      require-lowercase: true
+      require-numbers: true
+      require-special-chars: true
+    # 登录安全
+    login:
+      max-attempts: 5
+      lock-duration: 30m
+      captcha-enabled: true
+    # IP白名单
+    ip-whitelist: ${IP_WHITELIST:}
+    # 加密配置
+    encryption:
+      algorithm: AES-256-GCM
+      key: ${ENCRYPTION_KEY}
+      
+# 备份配置
+backup:
+  enabled: ${BACKUP_ENABLED:true}
+  schedule: ${BACKUP_SCHEDULE:0 2 * * *}
+  retention-days: ${BACKUP_RETENTION_DAYS:30}
+  s3:
+    bucket: ${BACKUP_S3_BUCKET:}
+    access-key: ${BACKUP_S3_ACCESS_KEY:}
+    secret-key: ${BACKUP_S3_SECRET_KEY:}
+    region: ${BACKUP_S3_REGION:}

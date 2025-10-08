@@ -1,0 +1,11 @@
+# 数据目录
+data/
+logs/
+
+# 配置文件中的敏感信息
+.env
+*.env
+
+# 构建产物
+*.log
+.DS_Store
