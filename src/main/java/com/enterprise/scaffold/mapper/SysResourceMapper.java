@@ -10,7 +10,7 @@ import org.apache.ibatis.annotations.Mapper;
  * </p>
  *
  * @author xiaoFu
- * @since 2025-09-28
+ * @since 2025-10-08
  */
 @Mapper
 public interface SysResourceMapper extends BaseMapper<SysResource> {

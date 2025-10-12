@@ -5,8 +5,8 @@ import com.enterprise.scaffold.common.enums.ResourceType;
 import com.enterprise.scaffold.manager.SysResourceManager;
 import com.enterprise.scaffold.manager.SysUserManager;
 import com.enterprise.scaffold.model.convert.SysResourceConvert;
-import com.enterprise.scaffold.model.dto.req.MenuAddForm;
-import com.enterprise.scaffold.model.dto.req.MenuEditForm;
+import com.enterprise.scaffold.model.dto.form.MenuAddForm;
+import com.enterprise.scaffold.model.dto.form.MenuEditForm;
 import com.enterprise.scaffold.model.dto.res.MenuResourceVo;
 import com.enterprise.scaffold.model.dto.res.MenuVo;
 import com.enterprise.scaffold.model.entity.SysResource;
@@ -93,9 +93,6 @@ public class MenuService {
     public boolean delResource(Long id) {
         return sysResourceManager.logicDeleteResource(id);
     }
-
-
-
 
 
     /**

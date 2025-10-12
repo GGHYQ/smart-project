@@ -19,6 +19,14 @@
         id, role_code, resource_code, create_time, update_time, create_by, update_by, deleted
     </sql>
 
+    <insert id="batchInsertRolePermission">
+        insert into sys_role_permission(role_code, resource_code) values
+        <foreach collection="resourceCodeList" item="resourceCode" separator=",">
+            (#{roleCode}, #{resourceCode})
+        </foreach>
+    </insert>
+
+
     <select id="listResourceCodeByUserNo" resultType="java.lang.String">
 
         select distinct re.resource_code

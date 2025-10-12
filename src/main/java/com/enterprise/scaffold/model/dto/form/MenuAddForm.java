@@ -1,5 +1,6 @@
-package com.enterprise.scaffold.model.dto.req;
+package com.enterprise.scaffold.model.dto.form;
 
+import com.enterprise.scaffold.model.dto.req.MenuMeta;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
@@ -20,9 +21,6 @@ public class MenuAddForm {
     @Schema(description = "菜单名称")
     @NotBlank(message = "菜单名称不能为空")
     private String resourceName;
-
-    @Schema(description = "路由名")
-    private String routerName;
 
     @Schema(description = "路由地址")
     private String routerPath;

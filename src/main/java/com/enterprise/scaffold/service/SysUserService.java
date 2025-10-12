@@ -45,16 +45,25 @@ public class SysUserService {
     }
 
     public boolean createUser(@NotNull UserCreateForm userCreateForm) {
-        return sysUserManager.createUser(userCreateForm);
+        SysUser sysUser = SysUserConvert.INSTANCE.userCreateForm2Entity(userCreateForm);
+        // 临时密码设置为账号
+        sysUser.setPassword(userCreateForm.getUserNo());
+        return sysUserManager.createUser(sysUser);
     }
 
     public boolean updateUser(@NotNull UserUpdateForm userUpdateForm) {
         if (userUpdateForm.getId() == null) {
             throw new BusinessException(ResultCode.BAD_REQUEST);
         }
-        return sysUserManager.updateUser(userUpdateForm);
+        SysUser sysUser = SysUserConvert.INSTANCE.userUpdateForm2Entity(userUpdateForm);
+        return sysUserManager.updateUser(sysUser);
     }
 
+    /**
+     * 启用账号
+     * @param userId
+     * @return
+     */
     public boolean enableUserAccount(@NotNull Long userId) {
         if (userId == null) {
             throw new BusinessException(ResultCode.BAD_REQUEST);
@@ -62,7 +71,11 @@ public class SysUserService {
         return sysUserManager.enableUserAccount(userId);
     }
 
-
+    /**
+     * 禁用账号
+     * @param userId
+     * @return
+     */
     public boolean disableUserAccount(@NotNull Long userId) {
         if (userId == null) {
             throw new BusinessException(ResultCode.BAD_REQUEST);

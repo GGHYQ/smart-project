@@ -11,9 +11,10 @@ import lombok.Getter;
  */
 @Getter
 @AllArgsConstructor
-public enum UserStatus implements CodeBaseEnum{
-    INVALID(0, "无效"),
-    VALID(1, "有效"),
+public enum UserStatus implements CodeBaseEnum {
+    PENDING(0, "待生效"),
+    ENABLE(1, "有效"),
+    DISABLE(2, "禁用"),
 
     ;
     private final int code;

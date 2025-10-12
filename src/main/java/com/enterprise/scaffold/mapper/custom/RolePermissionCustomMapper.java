@@ -20,4 +20,11 @@ public interface RolePermissionCustomMapper extends BaseMapper<SysRolePermission
 
     List<String> listResourceCodeByUserNo(@Param("userNo") String userNo, @Param("resourceStatus") Integer resourceStatus);
 
+    /**
+     * 批量新增
+     * @param roleCode
+     * @param resourcresourceList
+     * @return
+     */
+    int batchInsertRolePermission(@Param("roleCode") String roleCode, @Param("resourceCodeList") List<String> resourcresourceList);
 }

@@ -17,7 +17,6 @@ import java.util.Collections;
  * @version 1.0
  */public class GeneratorConfig {
 
-
     public static void main(String[] args) {
         // 使用 FastAutoGenerator 快速配置代码生成器
         FastAutoGenerator.create("jdbc:mysql://localhost:3306/smart_dev?autoReconnect=true&characterEncoding=UTF-8&useSSL=false&serverTimezone=Asia/Shanghai", "root", "root123456")

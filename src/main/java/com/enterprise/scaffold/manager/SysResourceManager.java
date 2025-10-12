@@ -38,52 +38,60 @@ public class SysResourceManager extends ServiceImpl<SysResourceMapper, SysResour
 
     /**
      * 查询指定编码的资源
+     *
      * @param resourceCodes
      * @return
      */
     public List<SysResource> listByResourceCodes(List<String> resourceCodes) {
         return listAllResource().stream()
-                .filter(sysResource -> resourceCodes.contains(sysResource.getResourceCode()))
+                .filter(sysResource -> ResourceStatus.VALID.match(sysResource.getStatus())
+                        && resourceCodes.contains(sysResource.getResourceCode()))
                 .toList();
     }
 
     /**
      * 查询全部资源
+     *
      * @return
      */
     public List<SysResource> listAllResource() {
-        return lambdaQuery().eq(SysResource::getStatus, ResourceStatus.VALID.getCode()).list();
+        return list();
     }
 
     /**
      * 新增菜单资源
+     *
      * @param sysResource
      * @return
      */
     public boolean addResource(SysResource sysResource) {
+        sysResource.setId(null);
         return save(sysResource);
     }
 
 
     /**
      * 根据 id 更新
+     *
      * @param sysResource
      * @return
      */
     public boolean updateResource(SysResource sysResource) {
-        if(sysResource.getId() == null){
+        if (sysResource.getId() == null) {
             throw new BusinessException(ResultCode.PARAM_MISSING);
         }
+        sysResource.setResourceCode(null);
         return updateById(sysResource);
     }
 
     /**
      * 根据 id 逻辑删除
-     * @param  id
+     *
+     * @param id
      * @return
      */
     public boolean logicDeleteResource(Long id) {
-        if(id == null){
+        if (id == null) {
             throw new BusinessException(ResultCode.PARAM_MISSING);
         }
         return removeById(id);

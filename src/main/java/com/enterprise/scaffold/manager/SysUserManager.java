@@ -1,13 +1,11 @@
 package com.enterprise.scaffold.manager;
 
-import com.baomidou.mybatisplus.annotation.InterceptorIgnore;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.enterprise.scaffold.common.enums.ResourceStatus;
 import com.enterprise.scaffold.common.enums.UserStatus;
 import com.enterprise.scaffold.common.exception.BusinessException;
 import com.enterprise.scaffold.common.result.ResultCode;
-import com.enterprise.scaffold.mapper.SysRolePermissionMapper;
 import com.enterprise.scaffold.mapper.custom.RolePermissionCustomMapper;
 import com.enterprise.scaffold.model.convert.SysUserConvert;
 import com.enterprise.scaffold.model.dto.form.UserCreateForm;
@@ -18,6 +16,7 @@ import com.enterprise.scaffold.mapper.SysUserMapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import lombok.RequiredArgsConstructor;
@@ -40,6 +39,8 @@ import java.util.List;
 public class SysUserManager extends ServiceImpl<SysUserMapper, SysUser>{
 
     private final RolePermissionCustomMapper rolePermissionCustomMapper;
+
+    private final BCryptPasswordEncoder bCryptPasswordEncoder;
 
     /**
      * 根据用户ID获取用户信息（带缓存）
@@ -90,26 +91,34 @@ public class SysUserManager extends ServiceImpl<SysUserMapper, SysUser>{
     /**
      * 创建用户
      *
-     * @param userCreateForm 用户信息
+     * @param sysUser 用户信息
      * @return 是否创建成功
      */
-    public boolean createUser(UserCreateForm userCreateForm) {
-        log.debug("创建用户 - 用户名: {}", userCreateForm.getUserName());
-        SysUser sysUser = SysUserConvert.INSTANCE.userCreateForm2Entity(userCreateForm);
+    public boolean createUser(SysUser sysUser) {
+        log.debug("创建用户 - 用户名: {}", sysUser.getUserName());
         sysUser.setId(null);
+        if(StringUtils.isBlank(sysUser.getPassword())){
+            sysUser.setPassword(sysUser.getUserNo());
+        }
+        sysUser.setPassword(bCryptPasswordEncoder.encode(sysUser.getPassword()));
         return save(sysUser);
     }
 
     /**
      * 更新用户信息（清除缓存）
      *
-     * @param userUpdateForm 用户信息
+     * @param sysUser 用户信息
      * @return 是否更新成功
      */
     @CacheEvict(value = "user", allEntries = true)
-    public boolean updateUser(UserUpdateForm userUpdateForm) {
-        log.debug("更新用户信息 - 用户ID: {}", userUpdateForm.getId());
-        return updateById(SysUserConvert.INSTANCE.userUpdateForm2Entity(userUpdateForm));
+    public boolean updateUser(SysUser sysUser) {
+        if(sysUser.getId() == null || sysUser.getId() == 0){
+            throw new BusinessException(ResultCode.PARAM_MISSING);
+        }
+        log.debug("更新用户信息 - 用户ID: {}", sysUser.getId());
+        sysUser.setUserNo(null);
+        sysUser.setPassword(null);
+        return updateById(sysUser);
     }
 
     /**
@@ -120,7 +129,7 @@ public class SysUserManager extends ServiceImpl<SysUserMapper, SysUser>{
     @CacheEvict(value = "user", allEntries = true)
     public boolean enableUserAccount(Long userId) {
         log.debug("启用用户 - 用户ID: {}", userId);
-        return lambdaUpdate().set(SysUser::getStatus, UserStatus.VALID.getCode())
+        return lambdaUpdate().set(SysUser::getStatus, UserStatus.ENABLE.getCode())
                 .eq(SysUser::getId, userId).update();
     }
 
@@ -132,7 +141,7 @@ public class SysUserManager extends ServiceImpl<SysUserMapper, SysUser>{
     @CacheEvict(value = "user", allEntries = true)
     public boolean disableUserAccount(Long userId) {
         log.debug("禁用用户 - 用户ID: {}", userId);
-        return lambdaUpdate().set(SysUser::getStatus, UserStatus.INVALID.getCode())
+        return lambdaUpdate().set(SysUser::getStatus, UserStatus.DISABLE.getCode())
                 .eq(SysUser::getId, userId).update();
     }
 

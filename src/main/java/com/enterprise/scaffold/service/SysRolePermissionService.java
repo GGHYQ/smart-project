@@ -19,6 +19,6 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class SysRolePermissionService {
 
-    private final SysRolePermissionManager sysRolePermissionManager;
+
 
 }

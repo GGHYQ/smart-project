@@ -74,14 +74,14 @@ public class SysUserController extends ApiBaseController {
     }
 
     @Operation(summary = "启用用户")
-    @PostMapping("/user/enable/{id}")
-    public Result<Boolean> enableUser(@Parameter(description = "用户ID") @PathVariable Long id) {
+    @PostMapping("/user/enable")
+    public Result<Boolean> enableUser(@Parameter(description = "用户ID") @RequestBody Long id) {
         return Result.success(userService.enableUserAccount(id));
     }
 
     @Operation(summary = "禁用用户")
-    @PostMapping("/user/disable/{id}")
-    public Result<Boolean> disableUser(@Parameter(description = "用户ID") @PathVariable Long id) {
+    @PostMapping("/user/disable")
+    public Result<Boolean> disableUser(@Parameter(description = "用户ID") @RequestBody Long id) {
         return Result.success(userService.disableUserAccount(id));
     }
 }

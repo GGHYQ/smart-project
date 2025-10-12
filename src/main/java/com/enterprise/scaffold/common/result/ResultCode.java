@@ -46,7 +46,7 @@ public enum ResultCode {
     // 认证授权错误码 2xxx
     LOGIN_FAILED(2001, "登录失败"),
     ACCOUNT_LOCKED(2002, "账户被锁定"),
-    ACCOUNT_DISABLED(2003, "账户被禁用"),
+    ACCOUNT_DISABLED(2003, "账户不可用"),
     PASSWORD_ERROR(2004, "密码错误"),
     PASSWORD_EXPIRED(2005, "密码已过期"),
     TOKEN_INVALID(2006, "令牌无效"),

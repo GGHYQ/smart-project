@@ -6,6 +6,7 @@ import com.enterprise.scaffold.model.dto.form.UserUpdateForm;
 import com.enterprise.scaffold.model.dto.res.UserVO;
 import com.enterprise.scaffold.model.entity.SysUser;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 /**
@@ -25,6 +26,7 @@ public interface SysUserConvert {
 
     UserVO entity2VO(SysUser user);
 
+    @Mapping(target = "password" , source = "tempPassword")
     SysUser userCreateForm2Entity(UserCreateForm userCreateForm);
 
     SysUser userUpdateForm2Entity(UserUpdateForm userUpdateForm);

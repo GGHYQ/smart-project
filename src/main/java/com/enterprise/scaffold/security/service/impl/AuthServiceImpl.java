@@ -2,15 +2,12 @@ package com.enterprise.scaffold.security.service.impl;
 
 import cn.dev33.satoken.session.SaSession;
 import cn.dev33.satoken.stp.StpUtil;
-import com.enterprise.scaffold.common.constant.Constant;
 import com.enterprise.scaffold.common.enums.UserStatus;
 import com.enterprise.scaffold.common.exception.BusinessException;
 import com.enterprise.scaffold.common.result.ResultCode;
-import com.enterprise.scaffold.manager.SysRolePermissionManager;
-import com.enterprise.scaffold.manager.SysUserRoleManager;
-import com.enterprise.scaffold.model.dto.UserResourceDTO;
-import com.enterprise.scaffold.model.entity.SysUser;
 import com.enterprise.scaffold.manager.SysUserManager;
+import com.enterprise.scaffold.manager.SysUserRoleManager;
+import com.enterprise.scaffold.model.entity.SysUser;
 import com.enterprise.scaffold.security.model.dto.req.LoginRequest;
 import com.enterprise.scaffold.security.model.dto.res.LoginResponse;
 import com.enterprise.scaffold.security.service.AuthService;
@@ -36,11 +33,11 @@ import java.util.List;
 public class AuthServiceImpl implements AuthService {
 
     private final SysUserManager userManager;
+
     private final BCryptPasswordEncoder bCryptPasswordEncoder;
 
     private final SysUserRoleManager sysUserRoleManager;
 
-    private final SysRolePermissionManager sysRolePermissionManager;
 
     @Override
     public LoginResponse login(LoginRequest loginRequest) {
@@ -57,8 +54,8 @@ public class AuthServiceImpl implements AuthService {
         }
 
         // 验证账户状态
-        if (UserStatus.INVALID.match(user.getStatus())) {
-            log.warn("用户登录失败 - 账户被禁用: {}", loginRequest.getUserNo());
+        if (UserStatus.ENABLE.noMatch(user.getStatus())) {
+            log.warn("用户登录失败 - 账户不可用: {}, 状态:{}", loginRequest.getUserNo(), user.getStatus());
             throw new BusinessException(ResultCode.ACCOUNT_DISABLED);
         }
 

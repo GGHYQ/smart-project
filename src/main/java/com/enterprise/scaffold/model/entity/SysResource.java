@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
  * </p>
  *
  * @author xiaoFu
- * @since 2025-09-28
+ * @since 2025-10-08
  */
 @Getter
 @Setter
@@ -61,11 +61,6 @@ public class SysResource implements Serializable {
      * 组件地址
      */
     private String componentPath;
-
-    /**
-     * 路由名
-     */
-    private String routerName;
 
     /**
      * 路由地址

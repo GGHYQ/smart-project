@@ -14,6 +14,8 @@ import java.util.List;
  */
 @Data
 public class MenuResourceVo {
+    @Schema(description = "资源 id")
+    private Long id;
 
     @Schema(description = "菜单编码--唯一")
     private String resourceCode;
