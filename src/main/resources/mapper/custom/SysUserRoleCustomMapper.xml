@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.enterprise.scaffold.mapper.custom.SysUserRoleCustomMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.enterprise.scaffold.model.entity.SysUserRole">
+        <id column="id" property="id" />
+        <result column="user_no" property="userNo" />
+        <result column="role_code" property="roleCode" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+        <result column="create_by" property="createBy" />
+        <result column="update_by" property="updateBy" />
+        <result column="deleted" property="deleted" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, user_no, role_code, create_time, update_time, create_by, update_by, deleted
+    </sql>
+    <insert id="batchSave">
+        insert into sys_user_role(user_no, role_code, create_by) values
+        <foreach collection="roleCodes" item="roleCode" open="(" close=")" separator=",">
+                  #{userNo} , #{roleCode} , #{createBy}
+        </foreach>
+    </insert>
+
+    <select id="queryRoleListByUserNos" resultType="com.enterprise.scaffold.model.dto.UserRoleDTO">
+        select u.user_no as userNo, r.role_code as RoleCOde, r.role_name as roleName, r.status as roleStatus from sys_user u
+            left join sys_user_role ur on ur.user_no = u.user_no
+            left join sys_role r on r.role_code = ur.role_code
+        <where>
+            u.deleted = 0 and r.deleted = 0 and ur.deleted=0
+            <if test="status != null">
+                and r.status = #{status}
+            </if>
+            and u.user_no in
+            <foreach collection="userNos" separator="," open="(" close=")" item="userNo">
+                #{userNo}
+            </foreach>
+        </where>
+
+
+    </select>
+
+
+</mapper>
