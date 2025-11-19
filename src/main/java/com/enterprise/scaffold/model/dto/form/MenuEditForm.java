@@ -2,7 +2,7 @@ package com.enterprise.scaffold.model.dto.form;
 
 import com.enterprise.scaffold.model.dto.req.MenuMeta;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 /**
@@ -15,7 +15,7 @@ import lombok.Data;
 public class MenuEditForm {
 
     @Schema(description = "菜单id")
-    @NotBlank(message = "菜单id不能为空")
+    @NotNull(message = "菜单id不能为空")
     private Long id;
 
     @Schema(description = "菜单编码--唯一")

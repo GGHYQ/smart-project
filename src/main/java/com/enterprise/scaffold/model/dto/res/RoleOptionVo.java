@@ -12,7 +12,7 @@ import lombok.Data;
 @Data
 public class RoleOptionVo {
 
-    @Schema(description = "角色名称")
+    @Schema(description = "角色code")
     private String roleCode;
 
     @Schema(description = "角色名称")

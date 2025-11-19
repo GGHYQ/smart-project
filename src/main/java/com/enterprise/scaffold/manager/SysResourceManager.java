@@ -1,26 +1,16 @@
 package com.enterprise.scaffold.manager;
 
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.enterprise.scaffold.common.enums.ResourceStatus;
-import com.enterprise.scaffold.common.enums.ResourceType;
 import com.enterprise.scaffold.common.exception.BusinessException;
 import com.enterprise.scaffold.common.result.ResultCode;
-import com.enterprise.scaffold.model.dto.res.MenuVo;
-import com.enterprise.scaffold.model.entity.SysResource;
 import com.enterprise.scaffold.mapper.SysResourceMapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.enterprise.scaffold.utils.JacksonUtils;
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.cache.annotation.Cacheable;
-import org.springframework.stereotype.Service;
-
+import com.enterprise.scaffold.model.entity.SysResource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.util.CollectionUtils;
+import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -46,7 +36,7 @@ public class SysResourceManager extends ServiceImpl<SysResourceMapper, SysResour
         return listAllResource().stream()
                 .filter(sysResource -> ResourceStatus.VALID.match(sysResource.getStatus())
                         && resourceCodes.contains(sysResource.getResourceCode()))
-                .toList();
+                .collect(Collectors.toList());
     }
 
     /**

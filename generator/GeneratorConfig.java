@@ -38,7 +38,7 @@ import java.util.Collections;
                             .entity("model.entity") // 设置实体类包名
                             .mapper("mapper") // 设置 Mapper 接口包名
                             .service("service") // 设置 Service 接口包名
-                            .serviceImpl("manager") // 设置 Service 实现类包名
+                            .serviceImpl("service.impl") // 设置 Service 实现类包名
 //                            .xml("mapper") // 设置 Mapper XML 文件包名
                             .pathInfo(Collections.singletonMap(OutputFile.xml, "src/main/resources/mapper")); // 设置路径配置信息
                 })
@@ -62,8 +62,8 @@ import java.util.Collections;
                             .superClass(ApiBaseController.class)
                             .template("controller.java")
                             .serviceBuilder()
-                            .formatServiceFileName("%sService")
-                            .formatServiceImplFileName("%sManager")
+                            .formatServiceFileName("I%sService")
+                            .formatServiceImplFileName("%sServiceImpl")
                             .serviceTemplate("service.java") // 设置 Service 模板
                             .serviceImplTemplate("manager.java")
 //                            .disable()// 禁用 Service 层生成

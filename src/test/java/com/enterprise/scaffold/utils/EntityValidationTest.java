@@ -2,7 +2,10 @@ package com.enterprise.scaffold.utils;
 
 import com.enterprise.scaffold.model.entity.SysUser;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.server.PathContainer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.web.util.pattern.PathPattern;
+import org.springframework.web.util.pattern.PathPatternParser;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -93,11 +96,11 @@ public class EntityValidationTest {
 //        validateAllEntities();
 //        System.out.println("\n" + "=".repeat(50) + "\n");
 //        testDDLGeneration();
-        String pw = "user123";
-        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
-        long start = System.currentTimeMillis();
-        System.out.println(encoder.encode(pw));
-        System.out.println(System.currentTimeMillis() - start);
+//        String pw = "user123";
+//        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
+//        long start = System.currentTimeMillis();
+//        System.out.println(encoder.encode(pw));
+//        System.out.println(System.currentTimeMillis() - start);
 //        System.out.println(BCrypt.checkpw(pw, hashpw));
 //        System.out.println(BCrypt.checkpw(pw, encode));
 //        System.out.println(encoder.matches(pw, encode));
@@ -115,7 +118,9 @@ public class EntityValidationTest {
 //
 //        list.stream().filter(distinctByKey(SysUser::getUserNo)).forEach(System.out::println);
 
-
+        PathPattern pathPattern = PathPatternParser.defaultInstance.parse("/admin/delete/{id}/aa");
+        PathContainer pathContainer = PathContainer.parsePath("/admin/delete/12345");
+        System.out.println(pathPattern.matches(pathContainer));
 
     }
 }

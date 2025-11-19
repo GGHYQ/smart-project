@@ -19,16 +19,16 @@ public class MenuMeta {
     private String showTextBadge;
 
     @Schema(description = "是否在菜单中隐藏")
-    private boolean isHide;
+    private boolean hide;
 
     @Schema(description = "是否在标签页中隐藏")
-    private boolean isHideTab;
+    private boolean hideTab;
 
     @Schema(description = "外部链接")
     private String link;
 
     @Schema(description = "是否为iframe")
-    private boolean isIframe;
+    private boolean iframe;
 
     @Schema(description = "是否缓存")
     private boolean keepAlive;
@@ -40,7 +40,7 @@ public class MenuMeta {
     private String activePath;
 
     @Schema(description = "是否为全屏页面")
-    private boolean isFullPage;
+    private boolean fullPage;
 
     @Schema(description = "父级路径")
     private String parentPath;

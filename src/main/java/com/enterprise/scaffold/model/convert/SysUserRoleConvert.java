@@ -1,7 +1,12 @@
 package com.enterprise.scaffold.model.convert;
 
+import com.enterprise.scaffold.model.dto.UserRoleDTO;
+import com.enterprise.scaffold.model.dto.res.RoleOptionVo;
+import com.enterprise.scaffold.model.entity.SysUserRole;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
+
+import java.util.List;
 
 /**
  * @author hu
@@ -14,5 +19,5 @@ public interface SysUserRoleConvert {
 
     SysUserRoleConvert INSTANCE = Mappers.getMapper(SysUserRoleConvert.class);
 
-
+    List<RoleOptionVo> userRoleDTO2RoleOptionVo(List<UserRoleDTO> userRoleDTOs);
 }

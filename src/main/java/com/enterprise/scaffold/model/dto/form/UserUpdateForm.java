@@ -4,6 +4,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * 用户更新DTO
  * 
@@ -18,10 +20,10 @@ public class UserUpdateForm {
     @NotNull(message = "用户ID不能为空")
     private Long id;
 
-//    @Schema(description = "账号")
-//    @NotBlank(message = "账号不能为空")
-//    @Size(min = 4, max = 30, message = "账号长度必须在 4-20字符之间")
-//    private String userNo;
+    @Schema(description = "账号")
+    @NotBlank(message = "账号不能为空")
+    @Size(min = 4, max = 30, message = "账号长度必须在 4-20字符之间")
+    private String userNo;
 
     @Schema(description = "用户名", example = "admin")
     @NotBlank(message = "用户名不能为空")
@@ -54,4 +56,8 @@ public class UserUpdateForm {
     @Schema(description = "备注", example = "系统管理员")
     @Size(max = 256, message = "备注长度不能超过256")
     private String remark;
+
+
+    @Schema(description = "用户拥有的角色 Code")
+    private List<String> roleCodes;
 }

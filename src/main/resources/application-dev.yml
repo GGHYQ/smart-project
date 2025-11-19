@@ -84,6 +84,27 @@ spring:
             adaptive: true
             period: 30s
 
+  mail:
+    host: smtp.qq.com
+    port: 465
+    username: 2865121666@qq.com
+    password: bmevsqioxehidggi
+    fromEmail: 2865121666@qq.com
+    fromPersonal: 小弗
+    protocol: smtps
+    # 默认编码
+    default-encoding: UTF-8
+    # 其他的属性
+    properties:
+      "mail.smtp.connectiontimeout": 5000
+      "mail.smtp.timeout": 3000
+      "mail.smtp.writetimeout": 5000
+      "mail.smtp.auth": true
+      "mail.smtp.starttls.enable": true
+      "mail.smtp.starttls.required": true
+
+
+
   # Kafka配置
   kafka:
     bootstrap-servers: ${KAFKA_SERVERS:localhost:9092}

@@ -4,14 +4,14 @@
 
     <!-- 通用查询映射结果 -->
     <resultMap id="BaseResultMap" type="com.enterprise.scaffold.model.entity.SysRolePermission">
-        <id column="id" property="id" />
-        <result column="role_code" property="roleCode" />
-        <result column="resource_code" property="resourceCode" />
-        <result column="create_time" property="createTime" />
-        <result column="update_time" property="updateTime" />
-        <result column="create_by" property="createBy" />
-        <result column="update_by" property="updateBy" />
-        <result column="deleted" property="deleted" />
+        <id column="id" property="id"/>
+        <result column="role_code" property="roleCode"/>
+        <result column="resource_code" property="resourceCode"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="create_by" property="createBy"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="deleted" property="deleted"/>
     </resultMap>
 
     <!-- 通用查询结果列 -->
@@ -20,21 +20,61 @@
     </sql>
 
     <insert id="batchInsertRolePermission">
-        insert into sys_role_permission(role_code, resource_code) values
+        insert into sys_role_permission(role_code, resource_code,create_by) values
         <foreach collection="resourceCodeList" item="resourceCode" separator=",">
-            (#{roleCode}, #{resourceCode})
+            (#{roleCode}, #{resourceCode}, #{createBy})
         </foreach>
     </insert>
 
 
-    <select id="listResourceCodeByUserNo" resultType="java.lang.String">
+<!--    <select id="listResourceCodesByUserNo" resultType="java.lang.String">-->
+<!--        select distinct rp.resource_code-->
+<!--        from `sys_role_permission` rp-->
+<!--        join `sys_user_role` ur on ur.`role_code` = rp.`role_code`-->
+<!--        <if test="roleStatus != null">-->
+<!--            join `sys_role` r on r.role_code = ur.role_code-->
+<!--        </if>-->
+<!--        <if test="resourceStatus != null">-->
+<!--            join `sys_resource` re on re.resource_code = rp.resource_code-->
+<!--        </if>-->
+<!--        where ur.`user_no` = #{userNo}-->
+<!--        <if test="roleStatus != null">-->
+<!--            and r.status = #{roleStatus}-->
+<!--            and r.deleted = 0-->
+<!--        </if>-->
+<!--        <if test="resourceStatus != null">-->
+<!--            and re.status = #{resourceStatus}-->
+<!--            and re.deleted = 0-->
+<!--        </if>-->
+<!--        and ur.deleted = 0-->
+<!--        and rp.deleted = 0-->
+<!--    </select>-->
 
-        select distinct re.resource_code
-        from `sys_resource` re
-                 join `sys_role_permission` rp on rp.`resource_code` = re.`resource_code`
-                 join `sys_user_role` ur on ur.`role_code` = rp.`role_code`
-        where ur.`user_no` = #{userNo} and re.status = #{resourceStatus} and ur.deleted = 0 and rp.deleted = 0 and re.deleted = 0;
+    <select id="listResourceCodesByRoleId" resultType="java.lang.String">
+
+        select distinct rp.resource_code
+        from `sys_role_permission` rp
+                 join `sys_role` ur on ur.`role_code` = rp.`role_code`
+        where ur.`id` = #{roleId}
+          and ur.deleted = 0
+          and rp.deleted = 0
     </select>
+    <select id="listResourceCodesByUserNo" resultType="java.lang.String">
+        select distinct rp.resource_code
+        from `sys_role_permission` rp
+        join `sys_user_role` ur on ur.`role_code` = rp.`role_code`
+        <if test="roleStatus != null">
+            join `sys_role` r on r.role_code = ur.role_code
+        </if>
+        where ur.`user_no` = #{userNo}
+        <if test="roleStatus != null">
+            and r.status = #{roleStatus}
+            and r.deleted = 0
+        </if>
+        and ur.deleted = 0
+        and rp.deleted = 0
+    </select>
+
 
 </mapper>
 

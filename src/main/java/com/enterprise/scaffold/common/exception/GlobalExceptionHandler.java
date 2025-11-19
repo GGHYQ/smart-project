@@ -1,5 +1,6 @@
 package com.enterprise.scaffold.common.exception;
 
+import cn.dev33.satoken.exception.NotLoginException;
 import com.enterprise.scaffold.common.result.Result;
 import com.enterprise.scaffold.common.result.ResultCode;
 import lombok.extern.slf4j.Slf4j;
@@ -57,6 +58,16 @@ public class GlobalExceptionHandler {
                 .collect(Collectors.joining(", "));
         log.warn("参数验证异常 - URI: {}, 错误信息: {}", request.getRequestURI(), errorMessage);
         return Result.error(ResultCode.PARAM_FORMAT_ERROR.getCode(), errorMessage);
+    }
+    /**
+     * 参数验证异常处理 - @Valid 验证失败
+     */
+    @ExceptionHandler(NotLoginException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public Result<Void> handleNotLoginException(NotLoginException e, HttpServletRequest request) {
+        String errorMessage = e.getMessage();
+        log.warn("登录认证异常 - URI: {}, 错误信息: {}", request.getRequestURI(), errorMessage);
+        return Result.error(ResultCode.UNAUTHORIZED.getCode(), errorMessage);
     }
 
     /**

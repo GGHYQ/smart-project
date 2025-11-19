@@ -55,6 +55,11 @@ public class LoginResponse {
         @Schema(description = "头像")
         private String avatar;
 
+        @Schema(description = "手机号")
+        private String phone;
+
+        @Schema(description = "性别")
+        private Integer gender;
 //        @Schema(description = "权限列表")
 //        private List<String> permissions;
 //

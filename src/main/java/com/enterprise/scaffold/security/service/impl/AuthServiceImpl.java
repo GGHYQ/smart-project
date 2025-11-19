@@ -6,7 +6,6 @@ import com.enterprise.scaffold.common.enums.UserStatus;
 import com.enterprise.scaffold.common.exception.BusinessException;
 import com.enterprise.scaffold.common.result.ResultCode;
 import com.enterprise.scaffold.manager.SysUserManager;
-import com.enterprise.scaffold.manager.SysUserRoleManager;
 import com.enterprise.scaffold.model.entity.SysUser;
 import com.enterprise.scaffold.security.model.dto.req.LoginRequest;
 import com.enterprise.scaffold.security.model.dto.res.LoginResponse;
@@ -19,7 +18,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * 认证服务实现类
@@ -35,8 +33,6 @@ public class AuthServiceImpl implements AuthService {
     private final SysUserManager userManager;
 
     private final BCryptPasswordEncoder bCryptPasswordEncoder;
-
-    private final SysUserRoleManager sysUserRoleManager;
 
 
     @Override
@@ -82,7 +78,7 @@ public class AuthServiceImpl implements AuthService {
 
         // 登录成功，清除失败记录
         userManager.resetLoginFailCount(user.getId());
-        userManager.updateLastLoginInfo(user.getId(), LocalDateTime.now(), getClientIpAddress());
+        userManager.updateLastLoginInfo(user.getId(), LocalDateTime.now(), loginRequest.getIp());
 
         // Sa-Token登录
         StpUtil.login(user.getUserNo());
@@ -109,6 +105,8 @@ public class AuthServiceImpl implements AuthService {
         userInfo.setUserName(user.getUserName());
         userInfo.setEmail(user.getEmail());
         userInfo.setAvatar(user.getAvatar());
+        userInfo.setGender(user.getGender());
+        userInfo.setPhone(user.getPhone());
 //        userInfo.setPermissions(getUserPermissions(user.getUserNo()));
 //        userInfo.setRoles(getUserRoles(user.getUserNo()));
         response.setUserInfo(userInfo);
@@ -171,12 +169,12 @@ public class AuthServiceImpl implements AuthService {
 //        return sysRolePermissionManager.listUserRoleResourceByUserNo(userNo);
 //    }
 
-    /**
-     * 获取用户角色列表
-     */
-    private List<String> getUserRoles(String userNo) {
-        return sysUserRoleManager.queryRoleCodeListByUserNo(userNo);
-    }
+//    /**
+//     * 获取用户角色列表
+//     */
+//    private List<String> getUserRoles(String userNo) {
+//        return userManager.queryRoleCodeListByUserNo(userNo);
+//    }
 
     /**
      * 获取客户端IP地址

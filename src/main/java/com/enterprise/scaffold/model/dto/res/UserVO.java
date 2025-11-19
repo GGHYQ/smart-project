@@ -1,9 +1,11 @@
 package com.enterprise.scaffold.model.dto.res;
 
+import com.enterprise.scaffold.model.dto.UserRoleDTO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * @author hu
@@ -53,6 +55,9 @@ public class UserVO {
     @Schema(description = "备注")
     private String remark;
 
+    @Schema(description = "已分配的角色")
+    private List<RoleOptionVo>  roleList;
+
     @Schema(description = "创建时间")
     private LocalDateTime createTime;
 
@@ -64,4 +69,5 @@ public class UserVO {
 
     @Schema(description = "更新人id")
     private String updateBy;
+
 }

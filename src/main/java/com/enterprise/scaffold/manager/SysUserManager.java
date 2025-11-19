@@ -1,29 +1,35 @@
 package com.enterprise.scaffold.manager;
 
+import cn.dev33.satoken.stp.StpUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.enterprise.scaffold.common.enums.ResourceStatus;
 import com.enterprise.scaffold.common.enums.UserStatus;
 import com.enterprise.scaffold.common.exception.BusinessException;
 import com.enterprise.scaffold.common.result.ResultCode;
-import com.enterprise.scaffold.mapper.custom.RolePermissionCustomMapper;
-import com.enterprise.scaffold.model.convert.SysUserConvert;
-import com.enterprise.scaffold.model.dto.form.UserCreateForm;
-import com.enterprise.scaffold.model.dto.req.UserPageQueryRequest;
-import com.enterprise.scaffold.model.dto.form.UserUpdateForm;
-import com.enterprise.scaffold.model.entity.SysUser;
 import com.enterprise.scaffold.mapper.SysUserMapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.enterprise.scaffold.mapper.SysUserRoleMapper;
+import com.enterprise.scaffold.mapper.custom.RolePermissionCustomMapper;
+import com.enterprise.scaffold.mapper.custom.SysUserRoleCustomMapper;
+import com.enterprise.scaffold.model.dto.UserRoleDTO;
+import com.enterprise.scaffold.model.dto.req.UserPageQueryRequest;
+import com.enterprise.scaffold.model.entity.SysUser;
+import com.enterprise.scaffold.model.entity.SysUserRole;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -41,6 +47,9 @@ public class SysUserManager extends ServiceImpl<SysUserMapper, SysUser>{
     private final RolePermissionCustomMapper rolePermissionCustomMapper;
 
     private final BCryptPasswordEncoder bCryptPasswordEncoder;
+
+    private final SysUserRoleMapper sysUserRoleMapper;
+    private final SysUserRoleCustomMapper sysUserRoleCustomMapper;
 
     /**
      * 根据用户ID获取用户信息（带缓存）
@@ -111,14 +120,14 @@ public class SysUserManager extends ServiceImpl<SysUserMapper, SysUser>{
      * @return 是否更新成功
      */
     @CacheEvict(value = "user", allEntries = true)
-    public boolean updateUser(SysUser sysUser) {
+    public void updateUser(SysUser sysUser) {
         if(sysUser.getId() == null || sysUser.getId() == 0){
             throw new BusinessException(ResultCode.PARAM_MISSING);
         }
         log.debug("更新用户信息 - 用户ID: {}", sysUser.getId());
         sysUser.setUserNo(null);
         sysUser.setPassword(null);
-        return updateById(sysUser);
+        updateById(sysUser);
     }
 
     /**
@@ -127,9 +136,9 @@ public class SysUserManager extends ServiceImpl<SysUserMapper, SysUser>{
      * @return
      */
     @CacheEvict(value = "user", allEntries = true)
-    public boolean enableUserAccount(Long userId) {
+    public void enableUserAccount(Long userId) {
         log.debug("启用用户 - 用户ID: {}", userId);
-        return lambdaUpdate().set(SysUser::getStatus, UserStatus.ENABLE.getCode())
+        lambdaUpdate().set(SysUser::getStatus, UserStatus.ENABLE.getCode())
                 .eq(SysUser::getId, userId).update();
     }
 
@@ -139,20 +148,10 @@ public class SysUserManager extends ServiceImpl<SysUserMapper, SysUser>{
      * @return
      */
     @CacheEvict(value = "user", allEntries = true)
-    public boolean disableUserAccount(Long userId) {
+    public void disableUserAccount(Long userId) {
         log.debug("禁用用户 - 用户ID: {}", userId);
-        return lambdaUpdate().set(SysUser::getStatus, UserStatus.DISABLE.getCode())
+        lambdaUpdate().set(SysUser::getStatus, UserStatus.DISABLE.getCode())
                 .eq(SysUser::getId, userId).update();
-    }
-
-    /**
-     * 检查用户名是否存在
-     *
-     * @param username 用户名
-     * @return 是否存在
-     */
-    public boolean isUsernameExists(String username) {
-        return getUserByUserNo(username) != null;
     }
 
     /**
@@ -239,18 +238,6 @@ public class SysUserManager extends ServiceImpl<SysUserMapper, SysUser>{
         baseMapper.updateById(user);
     }
 
-    /**
-     * 查询用户权限
-     * @param userNo
-     * @return
-     */
-    public List<String> listUserRoleResourceByUserNo(String userNo) {
-        if(StringUtils.isBlank(userNo)){
-            throw new BusinessException(ResultCode.PARAM_MISSING);
-        }
-        return rolePermissionCustomMapper.listResourceCodeByUserNo(userNo, ResourceStatus.VALID.getCode());
-    }
-
 
     /**
      * 分页查询
@@ -266,5 +253,54 @@ public class SysUserManager extends ServiceImpl<SysUserMapper, SysUser>{
                 .eq(userPageQuery.getGender() != null, SysUser::getGender, userPageQuery.getGender())
                 .eq(userPageQuery.getStatus() != null, SysUser::getStatus, userPageQuery.getStatus())
                 .page(page);
+    }
+
+
+    /**
+     * 根据userNo 查询角色 code 列表 -- 不区分状态
+     *
+     * @param userNo
+     * @return
+     */
+    public List<String> queryRoleCodeListByUserNo(String userNo) {
+        if (StringUtils.isBlank(userNo)) {
+            throw new BusinessException(ResultCode.PARAM_MISSING);
+        }
+        LambdaQueryWrapper<SysUserRole> userRoleQueryWrapper = new LambdaQueryWrapper<SysUserRole>().eq(SysUserRole::getUserNo, userNo);
+        List<SysUserRole> sysUserRoles = sysUserRoleMapper.selectList(userRoleQueryWrapper);
+        if (CollectionUtils.isEmpty(sysUserRoles)) {
+            return new ArrayList<>();
+        }
+        return sysUserRoles.stream().map(SysUserRole::getRoleCode).collect(Collectors.toList());
+    }
+
+    /**
+     * 获取多个用户的角色列表
+     * @param userNos
+     * @param status 角色状态，传入 null 时不限定状态条件
+     * @return
+     */
+    public List<UserRoleDTO> queryRoleListByUserNos(List<String> userNos, Integer status) {
+        if (CollectionUtils.isEmpty(userNos)) {
+            return Collections.emptyList();
+        }
+        return sysUserRoleCustomMapper.queryRoleListByUserNos(userNos, status);
+    }
+
+
+    public void deleteByUserNo(String userNo) {
+        if (org.apache.commons.lang3.StringUtils.isBlank(userNo)) {
+            throw new BusinessException(ResultCode.PARAM_MISSING);
+        }
+        sysUserRoleMapper.delete(new LambdaQueryWrapper<SysUserRole>().eq(SysUserRole::getUserNo, userNo));
+    }
+
+    public void batchSaveRoles(String userNo, List<String> roleCodes) {
+        if (org.apache.commons.lang3.StringUtils.isBlank(userNo)) {
+            throw new BusinessException(ResultCode.PARAM_MISSING);
+        }
+        if (CollectionUtils.isNotEmpty(roleCodes)) {
+            sysUserRoleCustomMapper.batchSave(userNo, roleCodes, StpUtil.getLoginIdAsString());
+        }
     }
 }

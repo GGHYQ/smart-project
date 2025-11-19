@@ -4,14 +4,11 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.enterprise.scaffold.common.result.PageResult;
 import com.enterprise.scaffold.common.result.Result;
 import com.enterprise.scaffold.model.convert.SysUserConvert;
-import com.enterprise.scaffold.model.dto.SysUserDTO;
 import com.enterprise.scaffold.model.dto.form.UserCreateForm;
-import com.enterprise.scaffold.model.dto.req.UserPageQueryRequest;
 import com.enterprise.scaffold.model.dto.form.UserUpdateForm;
-import com.enterprise.scaffold.model.dto.res.MenuVo;
+import com.enterprise.scaffold.model.dto.req.UserPageQueryRequest;
 import com.enterprise.scaffold.model.dto.res.UserVO;
-import com.enterprise.scaffold.service.MenuService;
-import com.enterprise.scaffold.service.SysUserService;
+import com.enterprise.scaffold.service.ISysUserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -19,8 +16,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 /**
  * <p>
@@ -37,16 +32,7 @@ import java.util.List;
 @RestController
 public class SysUserController extends ApiBaseController {
 
-    private final SysUserService userService;
-
-    private final MenuService menuService;
-
-    @Operation(summary = "获取用户菜单")
-    @GetMapping("/user/menuList")
-    public Result<List<MenuVo>> list(){
-        List<MenuVo> menuVoList = menuService.listMenuByLogin();
-        return Result.success(menuVoList);
-    }
+    private final ISysUserService userService;
 
     @Operation(summary = "获取用户列表")
     @GetMapping("/user/page")
@@ -63,25 +49,29 @@ public class SysUserController extends ApiBaseController {
 
     @Operation(summary = "创建用户")
     @PostMapping("/user/add")
-    public Result<Boolean> createUser(@RequestBody @Valid UserCreateForm userCreateForm) {
-        return Result.success(userService.createUser(userCreateForm));
+    public Result<Void> createUser(@RequestBody @Valid UserCreateForm userCreateForm) {
+        userService.createUser(userCreateForm);
+        return Result.success();
     }
 
     @Operation(summary = "更新用户")
     @PostMapping("/user/update")
-    public Result<Boolean> updateUser(@RequestBody @Valid UserUpdateForm userUpdateForm) {
-        return Result.success(userService.updateUser(userUpdateForm));
+    public Result<Void> updateUser(@RequestBody @Valid UserUpdateForm userUpdateForm) {
+        userService.updateUser(userUpdateForm);
+        return Result.success();
     }
 
     @Operation(summary = "启用用户")
     @PostMapping("/user/enable")
-    public Result<Boolean> enableUser(@Parameter(description = "用户ID") @RequestBody Long id) {
-        return Result.success(userService.enableUserAccount(id));
+    public Result<Void> enableUser(@Parameter(description = "用户ID") @RequestBody Long id) {
+        userService.enableUserAccount(id);
+        return Result.success();
     }
 
     @Operation(summary = "禁用用户")
     @PostMapping("/user/disable")
-    public Result<Boolean> disableUser(@Parameter(description = "用户ID") @RequestBody Long id) {
-        return Result.success(userService.disableUserAccount(id));
+    public Result<Void> disableUser(@Parameter(description = "用户ID") @RequestBody Long id) {
+        userService.disableUserAccount(id);
+        return Result.success();
     }
 }

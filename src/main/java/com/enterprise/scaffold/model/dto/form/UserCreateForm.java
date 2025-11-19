@@ -7,6 +7,8 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * 用户创建DTO
  * 
@@ -51,4 +53,7 @@ public class UserCreateForm {
     @Schema(description = "备注", example = "系统管理员")
     @Size(max = 500, message = "备注长度不能超过500")
     private String remark;
+
+    @Schema(description = "用户拥有的角色 Code")
+    private List<String> roleCodes;
 }

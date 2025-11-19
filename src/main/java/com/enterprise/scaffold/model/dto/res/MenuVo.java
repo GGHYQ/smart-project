@@ -49,16 +49,16 @@ public class MenuVo {
         private String showTextBadge;
 
         @Schema(description = "是否在菜单中隐藏")
-        private boolean isHide;
+        private boolean hide;
 
         @Schema(description = "是否在标签页中隐藏")
-        private boolean isHideTab;
+        private boolean hideTab;
 
         @Schema(description = "外部链接")
         private String link;
 
         @Schema(description = "是否为iframe")
-        private boolean isIframe;
+        private boolean iframe;
 
         @Schema(description = "是否缓存")
         private boolean keepAlive;
@@ -67,7 +67,7 @@ public class MenuVo {
         private List<AuthInfo> authList;
 
         @Schema(description = "是否为一级菜单")
-        private boolean isFirstLevel;
+        private boolean firstLevel;
 
 //        @Schema(description = "角色权限")
 //        private String roles;
@@ -79,10 +79,10 @@ public class MenuVo {
         private String activePath;
 
         @Schema(description = "是否为全屏页面")
-        private boolean isFullPage;
+        private boolean fullPage;
 
         @Schema(description = "是否为权限按钮行")
-        private boolean isAuthButton;
+        private boolean authButton;
 
         @Schema(description = "权限标识")
         private String authMark;

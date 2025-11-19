@@ -41,8 +41,12 @@
         <spring-security-crypto-version>6.2.0</spring-security-crypto-version>
         
         <!-- 工具类 -->
-        <commons-lang3.version>3.13.0</commons-lang3.version>
+        <google-guava.version>33.5.0-jre</google-guava.version>
+        <commons-lang3.version>3.18.0</commons-lang3.version>
         <commons-io.version>2.15.0</commons-io.version>
+        <commons-collections4.version>4.4</commons-collections4.version>
+        <commons-text.version>1.13.0</commons-text.version>
+
         <jackson-datatype-version>2.15.2</jackson-datatype-version>
 
         <!-- 接口文档 -->
@@ -103,6 +107,11 @@
         <dependency>
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-crypto</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
         </dependency>
 
         <!-- 数据库相关 -->
@@ -188,17 +197,35 @@
         </dependency>
 
         <!-- 工具类 -->
+
+        <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
+            <version>${google-guava.version}</version>
+        </dependency>
         
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-lang3</artifactId>
             <version>${commons-lang3.version}</version>
         </dependency>
+
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-collections4</artifactId>
+            <version>${commons-collections4.version}</version>
+        </dependency>
         
         <dependency>
             <groupId>commons-io</groupId>
             <artifactId>commons-io</artifactId>
             <version>${commons-io.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-text</artifactId>
+            <version>${commons-text.version}</version>
         </dependency>
 
         <!-- 解决在实体类使用java.time包下的LocalDateTime、LocalDate等类时序列化/反序列化报错的问题 -->

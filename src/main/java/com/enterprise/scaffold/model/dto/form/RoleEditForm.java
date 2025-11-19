@@ -2,9 +2,8 @@ package com.enterprise.scaffold.model.dto.form;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
-
-import java.util.List;
 
 /**
  * @author hu
@@ -16,7 +15,7 @@ import java.util.List;
 public class RoleEditForm {
 
     @Schema(description = "角色ID")
-    @NotBlank(message = "角色ID不能为空")
+    @NotNull(message = "角色ID不能为空")
     private Long id;
 
     @Schema(description = "角色名称")

@@ -33,4 +33,6 @@ public class LoginRequest {
 
     @Schema(description = "记住我", example = "false")
     private Boolean rememberMe = false;
+
+    private String ip;
 }

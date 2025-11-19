@@ -5,6 +5,7 @@ import com.enterprise.scaffold.model.dto.form.UserCreateForm;
 import com.enterprise.scaffold.model.dto.form.UserUpdateForm;
 import com.enterprise.scaffold.model.dto.res.UserVO;
 import com.enterprise.scaffold.model.entity.SysUser;
+import com.enterprise.scaffold.security.model.dto.LoginUserInfo;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
@@ -31,4 +32,6 @@ public interface SysUserConvert {
 
     SysUser userUpdateForm2Entity(UserUpdateForm userUpdateForm);
 
+    @Mapping(target = "superAdmin" , expression = "java(sysUser.getSuperAdminFlag() != null && sysUser.getSuperAdminFlag() == 1)")
+    LoginUserInfo entity2LoginUserInfo(SysUser sysUser);
 }

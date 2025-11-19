@@ -1,6 +1,7 @@
 package com.enterprise.scaffold.mapper.custom;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.enterprise.scaffold.model.entity.SysResource;
 import com.enterprise.scaffold.model.entity.SysRolePermission;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -18,13 +19,23 @@ import java.util.List;
 @Mapper
 public interface RolePermissionCustomMapper extends BaseMapper<SysRolePermission> {
 
-    List<String> listResourceCodeByUserNo(@Param("userNo") String userNo, @Param("resourceStatus") Integer resourceStatus);
+    /**
+     * 查询用户拥有的资源code，不限制资源状态
+     * @param userNo
+     * @param roleStatus 角色状态 传 null 表示不限制角色状态
+     * @return
+     */
+    List<String> listResourceCodesByUserNo(@Param("userNo") String userNo, @Param("roleStatus") Integer roleStatus);
+
+
+    List<String> listResourceCodesByRoleId(@Param("roleId") Long roleId);
 
     /**
      * 批量新增
+     *
      * @param roleCode
      * @param resourcresourceList
      * @return
      */
-    int batchInsertRolePermission(@Param("roleCode") String roleCode, @Param("resourceCodeList") List<String> resourcresourceList);
+    int batchInsertRolePermission(@Param("roleCode") String roleCode, @Param("resourceCodeList") List<String> resourcresourceList, @Param("createBy") String createBy);
 }
